@@ -1,0 +1,78 @@
+#include <SDL3/SDL.h>
+#include <iostream>
+
+int main() {
+    std::cout << "Testing SDL3..." << std::endl;
+    
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        std::cout << "Error: " << SDL_GetError() << std::endl;
+        return 1;
+    }
+    
+    SDL_Window* window = SDL_CreateWindow("SDL3 Test", 640, 480, 0);
+    if (!window) {
+        std::cout << "Window Error: " << SDL_GetError() << std::endl;
+        SDL_Quit();
+        return 1;
+    }
+    
+    SDL_Renderer* renderer = SDL_CreateRenderer(window, nullptr);
+    if (!renderer) {
+        std::cout << "Renderer Error: " << SDL_GetError() << std::endl;
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 1;
+    }
+    
+    std::cout << "SDL3 initialized! Press ESC or close window to quit." << std::endl;
+    
+    bool running = true;
+    SDL_Event event;
+    
+    float x = 100.0f;
+    float y = 100.0f;
+    float dx = 3.0f;
+    float dy = 2.0f;
+    
+    while (running) {
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_QUIT) {
+                running = false;
+            }
+            
+            if (event.type == SDL_EVENT_KEY_DOWN) {
+                if (event.key.key == SDLK_ESCAPE) {
+                    running = false;
+                }
+            }
+        }
+        
+        x += dx;
+        y += dy;
+        
+        if (x <= 0 || x >= 640 - 50) dx = -dx;
+        if (y <= 0 || y >= 480 - 50) dy = -dy;
+        
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        SDL_RenderClear(renderer);
+        
+        SDL_SetRenderDrawColor(renderer, 255, 100, 100, 255);
+        SDL_FRect rect = {x, y, 50.0f, 50.0f};
+        SDL_RenderRect(renderer, &rect);
+        
+        SDL_SetRenderDrawColor(renderer, 100, 255, 100, 255);
+        SDL_FRect staticRect = {300.0f, 200.0f, 100.0f, 50.0f};
+        SDL_RenderRect(renderer, &staticRect);
+        
+        SDL_RenderPresent(renderer);
+        
+        SDL_Delay(16);
+    }
+    
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    
+    std::cout << "Done!" << std::endl;
+    return 0;
+}
